@@ -21,6 +21,7 @@ import { NoticeModule } from './MSA/Notice/notice.module';
 import { LogModule } from './routes/logz/log.module';
 import { ImageModule } from './routes/imagez/image.module';
 import { GiftModule } from './routes/gift/gift.module';
+import { DraftModule } from './routes/draft/draft.module';
 import { GatherModule } from './MSA/Gather/gather.module';
 import { ChatModule } from './MSA/Chat/chat.module';
 import { FeedModule } from './MSA/Feed/feed.module';
@@ -130,6 +131,7 @@ const corsOptions = {
     ImageModule,
     GroupStudyModule,
     GiftModule,
+    DraftModule,
     GatherModule,
     GatherRequestModule,
     FeedModule,
@@ -177,6 +179,10 @@ export class AppModule implements NestModule {
         { path: 'gather/regular/form-stats', method: RequestMethod.POST },
         // 공개 페이지 공유 미리보기(OG) — 로그인 없이 SSR에서 부른다
         { path: 'gather/og', method: RequestMethod.GET },
+        // 게시 전 원고 시안 — 의뢰주가 로그인 없이 링크로 열람·수정한다
+        { path: 'draft/:code', method: RequestMethod.GET },
+        { path: 'draft/:code', method: RequestMethod.PUT },
+        { path: 'draft/:code/file', method: RequestMethod.GET },
       )
       .forRoutes('*');
   }

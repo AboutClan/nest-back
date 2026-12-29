@@ -7,6 +7,7 @@ export const DB_SCHEMA = {
   COUPON_ISSUE: 'CouponIssue',
   COOKIEPAY_ORDER: 'CookiepayOrder',
   DAILYCHECK: 'DailyCheck',
+  DRAFT: 'Draft',
   FEED: 'Feed',
   GATHER: 'Gather',
   GATHERREQUEST: 'GatherRequest',
