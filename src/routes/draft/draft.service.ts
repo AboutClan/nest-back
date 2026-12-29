@@ -172,7 +172,7 @@ export class DraftService {
       : [];
     const hit = want && all.find((url) => pathOf(url) === want);
     if (!hit) throw new AppError('이미지를 찾을 수 없습니다.', 404);
-    const res = await fetch(hit);
+    const res = await fetch(hit, { signal: AbortSignal.timeout(15000) });
     if (!res.ok) throw new AppError('이미지를 불러오지 못했습니다.', 502);
     const buffer = Buffer.from(await res.arrayBuffer());
     const head = buffer.subarray(0, 12).toString('latin1');

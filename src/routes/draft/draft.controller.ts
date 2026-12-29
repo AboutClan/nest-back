@@ -11,6 +11,7 @@ import {
   Query,
   Res,
   UploadedFiles,
+  UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
 import { FilesInterceptor } from '@nestjs/platform-express';
@@ -18,6 +19,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { Response } from 'express';
 import { memoryStorage } from 'multer';
 import { Public } from 'src/decorator/Public';
+import { DraftStaffGuard } from './draft-staff.guard';
 import { DraftService } from './draft.service';
 
 @ApiTags('draft')
@@ -26,6 +28,7 @@ export class DraftController {
   constructor(private readonly draftService: DraftService) {}
 
   @Post()
+  @UseGuards(DraftStaffGuard)
   create(
     @Body() body: unknown,
     @Headers('authorization') authorization?: string,
@@ -63,6 +66,7 @@ export class DraftController {
   }
 
   @Post(':code/images')
+  @UseGuards(DraftStaffGuard)
   @UseInterceptors(
     FilesInterceptor('images', 10, {
       storage: memoryStorage(),
@@ -78,6 +82,7 @@ export class DraftController {
   }
 
   @Delete(':code/images/:index')
+  @UseGuards(DraftStaffGuard)
   removeImage(
     @Param('code') code: string,
     @Param('index', ParseIntPipe) index: number,
