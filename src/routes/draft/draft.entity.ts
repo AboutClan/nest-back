@@ -25,6 +25,8 @@ export interface IDraftVersion extends IDraftContent {
 export interface IDraft extends IDraftContent {
   code: string;
   versions: IDraftVersion[];
+  confirmedAt?: Date | null;
+  confirmations?: Date[];
   createdAt?: Date;
   updatedAt?: Date;
 }
@@ -52,6 +54,8 @@ export const DraftSchema = new Schema<IDraft>(
     code: { type: String, required: true, unique: true, index: true },
     ...content,
     versions: { type: [DraftVersionSchema], default: [] },
+    confirmedAt: { type: Date, default: null },
+    confirmations: { type: [Date], default: [] },
   },
   { timestamps: true },
 );

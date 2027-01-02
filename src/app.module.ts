@@ -183,6 +183,7 @@ export class AppModule implements NestModule {
         { path: 'draft/:code', method: RequestMethod.GET },
         { path: 'draft/:code', method: RequestMethod.PUT },
         { path: 'draft/:code/file', method: RequestMethod.GET },
+        { path: 'draft/:code/confirm', method: RequestMethod.POST },
         // 운영진 전용 원고 API — 토큰 검사는 AuthGuard(401)·DraftStaffGuard(403)가 맡는다
         { path: 'draft', method: RequestMethod.GET },
         { path: 'draft', method: RequestMethod.POST },

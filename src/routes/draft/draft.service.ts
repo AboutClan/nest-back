@@ -106,6 +106,8 @@ export class DraftService {
       images,
       versions,
       updatedAt,
+      confirmedAt,
+      confirmations,
     } = draft;
     return {
       code,
@@ -117,6 +119,8 @@ export class DraftService {
       images,
       versions,
       updatedAt,
+      confirmedAt: confirmedAt ?? null,
+      confirmations: confirmations ?? [],
     };
   }
 
@@ -147,7 +151,16 @@ export class DraftService {
   async list(authorization?: string) {
     await this.assertStaff(authorization);
     const drafts = await this.draftModel
-      .find({}, { code: 1, title: 1, updatedAt: 1, versions: { $slice: -1 } })
+      .find(
+        {},
+        {
+          code: 1,
+          title: 1,
+          updatedAt: 1,
+          confirmedAt: 1,
+          versions: { $slice: -1 },
+        },
+      )
       .sort({ updatedAt: -1 })
       .limit(500)
       .lean();
@@ -158,6 +171,7 @@ export class DraftService {
         title: draft.title,
         lastBy: last?.by ?? 'owner',
         lastAt: last?.at ?? draft.updatedAt,
+        confirmedAt: draft.confirmedAt ?? null,
       };
     });
   }
@@ -205,9 +219,23 @@ export class DraftService {
     const changed = FIELD_KEYS.some((key) => draft[key] !== fields[key]);
     if (changed) {
       Object.assign(draft, fields);
-      this.pushVersion(
-        draft,
-        (await this.isStaff(authorization)) ? 'owner' : 'client',
+      const by = (await this.isStaff(authorization)) ? 'owner' : 'client';
+      this.pushVersion(draft, by);
+      // 의뢰주가 확인 뒤에 내용을 바꾸면 확인이 풀린다. 운영자 저장은 확인을 그대로 둔다.
+      if (by === 'client') draft.confirmedAt = null;
+      await draft.save();
+    }
+    return this.present(draft.toObject());
+  }
+
+  // 의뢰주의 "이대로 확인 완료". 저장된 최신 판 기준이며, 이미 확인된 상태면 그대로 돌려준다.
+  async confirm(code: string) {
+    const draft = await this.findOrThrow(code);
+    if (!draft.confirmedAt) {
+      const now = new Date();
+      draft.confirmedAt = now;
+      draft.confirmations = [...(draft.confirmations ?? []), now].slice(
+        -MAX_VERSIONS,
       );
       await draft.save();
     }

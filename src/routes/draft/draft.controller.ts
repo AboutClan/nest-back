@@ -62,6 +62,12 @@ export class DraftController {
   }
 
   @Public()
+  @Post(':code/confirm')
+  confirm(@Param('code') code: string) {
+    return this.draftService.confirm(code);
+  }
+
+  @Public()
   @Put(':code')
   update(
     @Param('code') code: string,
