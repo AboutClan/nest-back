@@ -7,12 +7,6 @@ export const DRAFT_BOARDS = [
   '유학·교환학생',
   '음식·맛집',
 ] as const;
-export const DRAFT_SCHOOLS = [
-  '연합',
-  '서울대',
-  '연세대 서울캠',
-  '고려대 서울캠',
-] as const;
 
 export interface IDraftContent {
   board: string;
@@ -37,7 +31,7 @@ export interface IDraft extends IDraftContent {
 
 const content = {
   board: { type: String, default: DRAFT_BOARDS[0] },
-  school: { type: String, default: DRAFT_SCHOOLS[0] },
+  school: { type: String, default: '연합' },
   time: { type: String, default: '' },
   title: { type: String, default: '' },
   body: { type: String, default: '' },

@@ -13,6 +13,6 @@ export class DraftStaffGuard implements CanActivate {
     if (await this.draftService.isStaff(request.headers.authorization)) {
       return true;
     }
-    throw new AppError('원고를 만들거나 이미지를 바꿀 권한이 없습니다.', 403);
+    throw new AppError('운영진 계정으로 로그인해야 합니다.', 403);
   }
 }

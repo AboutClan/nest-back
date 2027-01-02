@@ -8,12 +8,7 @@ import { DB_SCHEMA } from 'src/Constants/DB_SCHEMA';
 import { AppError } from 'src/errors/AppError';
 import { IUser } from 'src/MSA/User/entity/user.entity';
 import ImageService from '../imagez/image.service';
-import {
-  DRAFT_BOARDS,
-  DRAFT_SCHOOLS,
-  IDraft,
-  IDraftContent,
-} from './draft.entity';
+import { DRAFT_BOARDS, IDraft, IDraftContent } from './draft.entity';
 
 const ADMIN_UIDS = ['2259633694', '3224546232'];
 const MAX_VERSIONS = 50;
@@ -22,7 +17,7 @@ const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
 
 export const DraftFieldsSchema = z.object({
   board: z.enum(DRAFT_BOARDS),
-  school: z.enum(DRAFT_SCHOOLS),
+  school: z.string().trim().min(1).max(30),
   time: z
     .string()
     .regex(/^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2})?$/)
@@ -62,7 +57,7 @@ export class DraftService {
 
   private async assertStaff(authorization?: string) {
     if (!(await this.isStaff(authorization))) {
-      throw new AppError('원고를 만들거나 이미지를 바꿀 권한이 없습니다.', 403);
+      throw new AppError('운영진 계정으로 로그인해야 합니다.', 403);
     }
   }
 
@@ -147,6 +142,24 @@ export class DraftService {
       '원고 링크를 만들지 못했습니다. 다시 시도해 주세요.',
       500,
     );
+  }
+
+  async list(authorization?: string) {
+    await this.assertStaff(authorization);
+    const drafts = await this.draftModel
+      .find({}, { code: 1, title: 1, updatedAt: 1, versions: { $slice: -1 } })
+      .sort({ updatedAt: -1 })
+      .limit(500)
+      .lean();
+    return drafts.map((draft) => {
+      const last = draft.versions[draft.versions.length - 1];
+      return {
+        code: draft.code,
+        title: draft.title,
+        lastBy: last?.by ?? 'owner',
+        lastAt: last?.at ?? draft.updatedAt,
+      };
+    });
   }
 
   async get(code: string) {

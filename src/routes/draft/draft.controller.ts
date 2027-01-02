@@ -36,6 +36,12 @@ export class DraftController {
     return this.draftService.create(body, authorization);
   }
 
+  @Get()
+  @UseGuards(DraftStaffGuard)
+  list(@Headers('authorization') authorization?: string) {
+    return this.draftService.list(authorization);
+  }
+
   @Public()
   @Get(':code')
   get(@Param('code') code: string) {
